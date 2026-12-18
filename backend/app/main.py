@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,7 +10,8 @@ from app.api.auth import router as auth_router
 from app.api.projects import router as projects_router
 from app.api.workflows import router as workflows_router
 from app.config import get_settings
-from app.database.session import init_db
+from app.database.session import SessionLocal, init_db
+from app.models.models import Project, WorkflowExecution
 
 
 @asynccontextmanager
@@ -17,6 +19,35 @@ async def lifespan(_: FastAPI):
     settings = get_settings()
     settings.ensure_directories()
     init_db()
+
+    db = SessionLocal()
+    try:
+        stale_wfs = (
+            db.query(WorkflowExecution)
+            .filter(WorkflowExecution.status.in_(["queued", "running"]))
+            .all()
+        )
+        for wf in stale_wfs:
+            wf.status = "failed"
+            wf.error_message = "Server reloaded or restarted before workflow completed."
+            wf.progress_message = "Interrupted by server restart."
+            wf.completed_at = datetime.now(timezone.utc)
+            db.add(wf)
+
+        stale_projects = (
+            db.query(Project)
+            .filter(Project.status == "analyzing")
+            .all()
+        )
+        for proj in stale_projects:
+            proj.status = "uploaded"
+            db.add(proj)
+
+        if stale_wfs or stale_projects:
+            db.commit()
+    finally:
+        db.close()
+
     yield
 
 

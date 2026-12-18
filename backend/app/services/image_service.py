@@ -48,7 +48,6 @@ def validate_and_save_upload(
 
     mime = (content_type or "").lower().strip()
     if mime not in ALLOWED_MIME_TYPES:
-        # Infer from PIL if browser sent generic octet-stream
         mime = "image/png"
 
     try:
@@ -108,10 +107,7 @@ def preprocess_and_analyze_cv(
     prep_path = settings.storage_root / "preprocessed" / prep_name
     cv2.imwrite(str(prep_path), resized)
 
-    # Extract dominant palette via k-means clustering on downsampled pixels
     palette = _extract_palette(resized)
-
-    # Detect major visual regions via adaptive edges + contour bounding boxes
     regions = _detect_visual_regions(resized, new_w, new_h)
 
     return {
@@ -161,7 +157,6 @@ def _extract_palette(bgr_img: np.ndarray, k: int = 6) -> Dict[str, Any]:
     background_hex = colors[0]["hex"] if colors else "#0F172A"
     is_dark = (colors[0]["luminance"] < 128) if colors else True
 
-    # Pick highest-saturation color for primary accent, else fallback
     accent_candidates = sorted(colors, key=lambda item: item["saturation"], reverse=True)
     primary_hex = (
         accent_candidates[0]["hex"]
@@ -169,14 +164,17 @@ def _extract_palette(bgr_img: np.ndarray, k: int = 6) -> Dict[str, Any]:
         else "#6366F1"
     )
 
-    # Pick contrasting text color
-    text_candidates = sorted(
-        colors,
-        key=lambda item: item["luminance"],
-        reverse=is_dark,
+    # Keep surface polarity consistent with background polarity so text contrast never breaks
+    same_polarity = [
+        item for item in colors[1:]
+        if (item["luminance"] < 128) == is_dark
+    ]
+    surface_hex = (
+        same_polarity[0]["hex"]
+        if same_polarity
+        else ("#1E293B" if is_dark else "#F8FAFC")
     )
-    text_hex = text_candidates[0]["hex"] if text_candidates else ("#F8FAFC" if is_dark else "#0F172A")
-    surface_hex = colors[1]["hex"] if len(colors) > 1 else ("#1E293B" if is_dark else "#FFFFFF")
+    text_hex = "#F8FAFC" if is_dark else "#0F172A"
 
     return {
         "is_dark": is_dark,
@@ -225,7 +223,6 @@ def _detect_visual_regions(bgr_img: np.ndarray, width: int, height: int) -> List
             }
         )
 
-    # Sort top-to-bottom, left-to-right and cap to top 35 regions
     regions.sort(key=lambda r: (r["y"], r["x"]))
     return regions[:35]
 
@@ -261,7 +258,6 @@ def run_ocr(image_path: str) -> List[Dict[str, Any]]:
         return []
 
     blocks: List[Dict[str, Any]] = []
-    # RapidOCR v3 returns RapidOCROutput(boxes, txts, scores) or list tuples
     boxes = getattr(result, "boxes", None)
     txts = getattr(result, "txts", None)
     scores = getattr(result, "scores", None)

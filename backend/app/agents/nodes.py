@@ -1,8 +1,11 @@
 import asyncio
+import copy
 import json
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, TypedDict
+
+from sqlalchemy.orm.attributes import flag_modified
 
 from app.agents.deterministic_fallback import (
     build_scaffold_files,
@@ -112,7 +115,7 @@ def _update_agent_status(
         wf = db.query(WorkflowExecution).filter(WorkflowExecution.id == workflow_id).first()
         if not wf:
             return
-        states = list(wf.agents_state or initial_agents_state())
+        states = copy.deepcopy(wf.agents_state or initial_agents_state())
         for item in states:
             if item["id"] == agent_id:
                 item["status"] = status
@@ -122,6 +125,7 @@ def _update_agent_status(
                     item["duration_ms"] = duration_ms
                 break
         wf.agents_state = states
+        flag_modified(wf, "agents_state")
         wf.current_agent = agent_id if status == "running" else wf.current_agent
         if progress_message:
             wf.progress_message = progress_message[:255]
@@ -200,7 +204,9 @@ def vision_analysis_node(state: VisionCraftState) -> Dict[str, Any]:
 
 
 def layout_analysis_node(state: VisionCraftState) -> Dict[str, Any]:
-    if state.get("error") or state.get("cancelled") or _check_cancelled(state["workflow_id"]):
+    if state.get("error"):
+        return {"error": state["error"]}
+    if state.get("cancelled") or _check_cancelled(state["workflow_id"]):
         return {"cancelled": True}
 
     wf_id = state["workflow_id"]
@@ -224,7 +230,13 @@ def layout_analysis_node(state: VisionCraftState) -> Dict[str, Any]:
         try:
             layout_json = provider.generate_json(prompt, LAYOUT_SCHEMA)
         except AIProviderError as exc:
-            _update_agent_status(wf_id, "layout_analysis", "failed", summary=str(exc))
+            _update_agent_status(
+                wf_id,
+                "layout_analysis",
+                "failed",
+                summary=str(exc),
+                duration_ms=int((time.perf_counter() - t0) * 1000),
+            )
             return {"error": str(exc)}
     else:
         layout_json = synthesize_demo_layout(state.get("vision_analysis", {}))
@@ -241,7 +253,9 @@ def layout_analysis_node(state: VisionCraftState) -> Dict[str, Any]:
 
 
 def style_extraction_node(state: VisionCraftState) -> Dict[str, Any]:
-    if state.get("error") or state.get("cancelled") or _check_cancelled(state["workflow_id"]):
+    if state.get("error"):
+        return {"error": state["error"]}
+    if state.get("cancelled") or _check_cancelled(state["workflow_id"]):
         return {"cancelled": True}
 
     wf_id = state["workflow_id"]
@@ -265,7 +279,13 @@ def style_extraction_node(state: VisionCraftState) -> Dict[str, Any]:
         try:
             tokens_json = provider.generate_json(prompt, STYLE_TOKENS_SCHEMA)
         except AIProviderError as exc:
-            _update_agent_status(wf_id, "style_extraction", "failed", summary=str(exc))
+            _update_agent_status(
+                wf_id,
+                "style_extraction",
+                "failed",
+                summary=str(exc),
+                duration_ms=int((time.perf_counter() - t0) * 1000),
+            )
             return {"error": str(exc)}
     else:
         tokens_json = synthesize_demo_styles(
@@ -284,7 +304,9 @@ def style_extraction_node(state: VisionCraftState) -> Dict[str, Any]:
 
 
 def component_identification_node(state: VisionCraftState) -> Dict[str, Any]:
-    if state.get("error") or state.get("cancelled") or _check_cancelled(state["workflow_id"]):
+    if state.get("error"):
+        return {"error": state["error"]}
+    if state.get("cancelled") or _check_cancelled(state["workflow_id"]):
         return {"cancelled": True}
 
     wf_id = state["workflow_id"]
@@ -307,7 +329,13 @@ def component_identification_node(state: VisionCraftState) -> Dict[str, Any]:
         try:
             tree_json = provider.generate_json(prompt, COMPONENT_TREE_SCHEMA)
         except AIProviderError as exc:
-            _update_agent_status(wf_id, "component_identification", "failed", summary=str(exc))
+            _update_agent_status(
+                wf_id,
+                "component_identification",
+                "failed",
+                summary=str(exc),
+                duration_ms=int((time.perf_counter() - t0) * 1000),
+            )
             return {"error": str(exc)}
     else:
         comps = [
@@ -335,7 +363,9 @@ def component_identification_node(state: VisionCraftState) -> Dict[str, Any]:
 
 
 def asset_analysis_node(state: VisionCraftState) -> Dict[str, Any]:
-    if state.get("error") or state.get("cancelled") or _check_cancelled(state["workflow_id"]):
+    if state.get("error"):
+        return {"error": state["error"]}
+    if state.get("cancelled") or _check_cancelled(state["workflow_id"]):
         return {"cancelled": True}
 
     wf_id = state["workflow_id"]
@@ -358,7 +388,13 @@ def asset_analysis_node(state: VisionCraftState) -> Dict[str, Any]:
         try:
             asset_json = provider.generate_json(prompt, ASSET_PLAN_SCHEMA)
         except AIProviderError as exc:
-            _update_agent_status(wf_id, "asset_analysis", "failed", summary=str(exc))
+            _update_agent_status(
+                wf_id,
+                "asset_analysis",
+                "failed",
+                summary=str(exc),
+                duration_ms=int((time.perf_counter() - t0) * 1000),
+            )
             return {"error": str(exc)}
     else:
         asset_json = {
@@ -395,7 +431,9 @@ def asset_analysis_node(state: VisionCraftState) -> Dict[str, Any]:
 
 
 def code_generation_node(state: VisionCraftState) -> Dict[str, Any]:
-    if state.get("error") or state.get("cancelled") or _check_cancelled(state["workflow_id"]):
+    if state.get("error"):
+        return {"error": state["error"]}
+    if state.get("cancelled") or _check_cancelled(state["workflow_id"]):
         return {"cancelled": True}
 
     wf_id = state["workflow_id"]
@@ -437,7 +475,13 @@ def code_generation_node(state: VisionCraftState) -> Dict[str, Any]:
             )
             ai_files = gen_json.get("files", [])
         except AIProviderError as exc:
-            _update_agent_status(wf_id, "code_generation", "failed", summary=str(exc))
+            _update_agent_status(
+                wf_id,
+                "code_generation",
+                "failed",
+                summary=str(exc),
+                duration_ms=int((time.perf_counter() - t0) * 1000),
+            )
             return {"error": str(exc)}
     else:
         ai_files = synthesize_demo_components(
@@ -447,7 +491,6 @@ def code_generation_node(state: VisionCraftState) -> Dict[str, Any]:
             project_name=state["project_name"],
         )
 
-    # Merge AI/generated src files with Vite + Tailwind project scaffold (dedup by file_path)
     merged_map: Dict[str, Dict[str, str]] = {f["file_path"]: f for f in scaffold}
     for f in ai_files:
         path = f["file_path"].lstrip("/")
@@ -467,7 +510,9 @@ def code_generation_node(state: VisionCraftState) -> Dict[str, Any]:
 
 
 def visual_validation_node(state: VisionCraftState) -> Dict[str, Any]:
-    if state.get("error") or state.get("cancelled") or _check_cancelled(state["workflow_id"]):
+    if state.get("error"):
+        return {"error": state["error"]}
+    if state.get("cancelled") or _check_cancelled(state["workflow_id"]):
         return {"cancelled": True}
 
     wf_id = state["workflow_id"]
@@ -504,7 +549,6 @@ def visual_validation_node(state: VisionCraftState) -> Dict[str, Any]:
         )
         return {"latest_validation": {"error": str(exc), "ssim_score": 0.0, "mismatches": []}}
 
-    # Persist validation report in DB
     db = SessionLocal()
     try:
         proj = db.query(Project).filter(Project.id == state["project_id"]).first()
@@ -542,7 +586,9 @@ def visual_validation_node(state: VisionCraftState) -> Dict[str, Any]:
 
 
 def refinement_node(state: VisionCraftState) -> Dict[str, Any]:
-    if state.get("error") or state.get("cancelled") or _check_cancelled(state["workflow_id"]):
+    if state.get("error"):
+        return {"error": state["error"]}
+    if state.get("cancelled") or _check_cancelled(state["workflow_id"]):
         return {"cancelled": True}
 
     wf_id = state["workflow_id"]
@@ -590,7 +636,6 @@ def refinement_node(state: VisionCraftState) -> Dict[str, Any]:
         except AIProviderError:
             pass
     elif mismatches:
-        # Deterministic spacing/contrast polish in demo mode
         updated = []
         for f in files:
             content = f["content"]
@@ -618,22 +663,22 @@ def persist_final_outputs(state: VisionCraftState) -> None:
         if not project or not wf:
             return
 
-        if state.get("cancelled") or wf.cancel_requested:
-            wf.status = "cancelled"
-            wf.progress_message = "Workflow cancelled by user."
-            wf.completed_at = datetime.now(timezone.utc)
-            project.status = "uploaded"
-            db.add(wf)
-            db.add(project)
-            db.commit()
-            return
-
         if state.get("error"):
             wf.status = "failed"
             wf.error_message = state["error"]
             wf.progress_message = "Workflow failed."
             wf.completed_at = datetime.now(timezone.utc)
             project.status = "failed"
+            db.add(wf)
+            db.add(project)
+            db.commit()
+            return
+
+        if state.get("cancelled") or wf.cancel_requested:
+            wf.status = "cancelled"
+            wf.progress_message = "Workflow cancelled by user."
+            wf.completed_at = datetime.now(timezone.utc)
+            project.status = "uploaded"
             db.add(wf)
             db.add(project)
             db.commit()

@@ -1,7 +1,7 @@
 import asyncio
 import json
 import threading
-from typing import Any, Dict
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.responses import HTMLResponse, StreamingResponse
@@ -195,11 +195,17 @@ def cancel_workflow(
     wf = db.query(WorkflowExecution).filter(WorkflowExecution.id == workflow_id).first()
     if not wf:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Workflow not found.")
-    _owned_project(db, wf.project_id, current_user.id)
+    proj = _owned_project(db, wf.project_id, current_user.id)
 
     wf.cancel_requested = True
     if wf.status in ("queued", "running"):
-        wf.progress_message = "Cancellation requested..."
+        wf.status = "cancelled"
+        wf.progress_message = "Cancelled by user."
+        wf.completed_at = datetime.now(timezone.utc)
+        if proj.status == "analyzing":
+            proj.status = "uploaded"
+            db.add(proj)
+
     db.add(wf)
     db.commit()
     db.refresh(wf)

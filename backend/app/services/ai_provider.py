@@ -1,8 +1,9 @@
 import base64
 import json
+import time
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 from app.config import get_settings
 
@@ -61,9 +62,60 @@ class GeminiProvider(BaseVisionCodeProvider):
     def __init__(self, api_key: str, vision_model: str, code_model: str) -> None:
         from google import genai
 
-        self.client = genai.Client(api_key=api_key)
+        # attempts=1 prevents multi-minute sleep loops on 429 quota errors
+        self.client = genai.Client(
+            api_key=api_key,
+            http_options={
+                "timeout": 45_000,
+                "retry_options": {"attempts": 1},
+            },
+        )
         self.vision_model = vision_model
         self.code_model = code_model
+
+    def _thinking_config(self, model: str, heavy: bool = False) -> Dict[str, str]:
+        if "gemini-4" in model:
+            return {"thinking_level": "medium" if heavy else "low"}
+        return {"thinking_level": "low" if heavy else "minimal"}
+
+    def _run_interaction(
+        self,
+        primary_model: str,
+        inputs: Any,
+        schema: Dict[str, Any],
+        heavy: bool,
+    ) -> Dict[str, Any]:
+        candidates = [primary_model]
+        if primary_model != "gemini-3.1-flash-lite":
+            candidates.append("gemini-3.1-flash-lite")
+
+        last_exc: Optional[Exception] = None
+        for idx, model_name in enumerate(candidates):
+            for attempt in range(2):
+                try:
+                    interaction = self.client.interactions.create(
+                        model=model_name,
+                        input=inputs,
+                        generation_config=self._thinking_config(model_name, heavy=heavy),
+                        response_format={
+                            "type": "text",
+                            "mime_type": "application/json",
+                            "schema": schema,
+                        },
+                        timeout=45.0,
+                    )
+                    return _extract_json_block(interaction.output_text or "{}")
+                except Exception as exc:
+                    last_exc = exc
+                    msg = str(exc).lower()
+                    is_transient = "503" in msg or "service_unavailable" in msg or "high demand" in msg
+                    if is_transient and attempt == 0:
+                        time.sleep(1.5)
+                        continue
+                    if is_transient and idx < len(candidates) - 1:
+                        break  # try fallback model
+                    raise
+        raise last_exc or RuntimeError("Gemini call failed")
 
     def analyze_image_json(
         self,
@@ -72,20 +124,12 @@ class GeminiProvider(BaseVisionCodeProvider):
         schema: Dict[str, Any],
     ) -> Dict[str, Any]:
         b64, mime = _encode_image_b64(image_path)
+        inputs = [
+            {"type": "image", "mime_type": mime, "data": b64},
+            {"type": "text", "text": prompt},
+        ]
         try:
-            interaction = self.client.interactions.create(
-                model=self.vision_model,
-                input=[
-                    {"type": "image", "mime_type": mime, "data": b64},
-                    {"type": "text", "text": prompt},
-                ],
-                response_format={
-                    "type": "text",
-                    "mime_type": "application/json",
-                    "schema": schema,
-                },
-            )
-            return _extract_json_block(interaction.output_text or "{}")
+            return self._run_interaction(self.vision_model, inputs, schema, heavy=True)
         except Exception as exc:
             raise AIProviderError(f"Gemini vision call failed: {exc}") from exc
 
@@ -101,20 +145,13 @@ class GeminiProvider(BaseVisionCodeProvider):
                 {"type": "image", "mime_type": mime, "data": b64},
                 {"type": "text", "text": prompt},
             ]
+            heavy = True
         else:
             inputs = prompt
+            heavy = False
 
         try:
-            interaction = self.client.interactions.create(
-                model=self.code_model,
-                input=inputs,
-                response_format={
-                    "type": "text",
-                    "mime_type": "application/json",
-                    "schema": schema,
-                },
-            )
-            return _extract_json_block(interaction.output_text or "{}")
+            return self._run_interaction(self.code_model, inputs, schema, heavy=heavy)
         except Exception as exc:
             raise AIProviderError(f"Gemini generation call failed: {exc}") from exc
 
@@ -126,7 +163,7 @@ class OpenAIProvider(BaseVisionCodeProvider):
     def __init__(self, api_key: str, vision_model: str, code_model: str) -> None:
         from openai import OpenAI
 
-        self.client = OpenAI(api_key=api_key)
+        self.client = OpenAI(api_key=api_key, timeout=45.0, max_retries=0)
         self.vision_model = vision_model
         self.code_model = code_model
 
