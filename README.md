@@ -1,4 +1,4 @@
-# VisionCraft AI
+﻿# VisionCraft AI
 
 > An AI-powered multi-agent platform that converts website screenshots and public URLs into editable React + Tailwind CSS applications using computer vision, multimodal LLMs, LangGraph orchestration, and automated Playwright SSIM visual validation.
 
@@ -6,20 +6,7 @@
 
 ## Architecture Overview
 
-```mermaid
-flowchart LR
-    U[Screenshot Upload / Public URL] --> P[OpenCV + RapidOCR + SSRF Guard]
-    P --> A1[1. Vision Analysis Agent]
-    A1 --> A2[2. Layout Analysis Agent]
-    A2 --> A3[3. Style Extraction Agent]
-    A3 --> A4[4. Component ID Agent]
-    A4 --> A5[5. Asset Analysis Agent]
-    A5 --> A6[6. Code Generation Agent]
-    A6 --> A7[7. Visual Validation Agent - Playwright & SSIM]
-    A7 -->|SSIM below threshold| A8[8. Refinement Agent]
-    A8 --> A7
-    A7 -->|Validated| E[Studio Preview / Monaco Editor / ZIP Export]
-```
+![VisionCraft AI Architecture](docs/architecture.svg)
 
 ## Key Features
 
@@ -30,6 +17,10 @@ flowchart LR
 - **Studio Workspace**: Sandboxed live preview (`Desktop`, `Tablet`, `Mobile`), Monaco code editor, component & design token inspectors, and natural language code editing.
 - **Visual Comparison & Refinement**: Playwright screenshot capture, `scikit-image` SSIM score, pixel diff %, interactive overlay slider, difference heatmap, and targeted code refinement.
 - **Project Versioning & Export**: Full version snapshots with restore support and one-click downloadable Vite + React + Tailwind ZIP archive.
+
+## Screenshots
+
+![VisionCraft AI Studio Workspace](docs/screenshots/studio-workspace.png)
 
 ## Technology Stack
 
@@ -99,4 +90,6 @@ Open `http://localhost:5173`. API docs are available at `http://localhost:8000/d
 - Real-time collaborative studio sessions
 
 ## License
-MIT — see [LICENSE](LICENSE).
+MIT â€” see [LICENSE](LICENSE).
+
+

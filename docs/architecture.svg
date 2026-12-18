@@ -1,0 +1,92 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 780" width="1400" height="780" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1400" height="780" rx="18" fill="#070B14" stroke="#1F2A44" stroke-width="2"/>
+  <text x="50" y="52" fill="#F8FAFC" font-size="24" font-weight="700">VisionCraft AI — Multi-Agent System Architecture</text>
+  <text x="50" y="74" fill="#94A3B8" font-size="13">Screenshot / URL -&gt; OpenCV &amp; OCR -&gt; 8-Agent LangGraph Pipeline -&gt; Live Sandbox Preview &amp; SSIM Refinement -&gt; ZIP Export</text>
+
+  <!-- Tier 1: Frontend -->
+  <rect x="50" y="92" width="1300" height="135" rx="14" fill="#0D1322" stroke="#312E81" stroke-width="1.5"/>
+  <text x="72" y="119" fill="#818CF8" font-size="14" font-weight="700">FRONTEND STUDIO (React 18 · Vite · Tailwind CSS · Framer Motion)</text>
+  <rect x="72" y="135" width="235" height="72" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="90" y="164" fill="#F8FAFC" font-size="13" font-weight="600">Input &amp; Auth</text>
+  <text x="90" y="186" fill="#94A3B8" font-size="11">Upload PNG/JPG · Public URL · JWT</text>
+  <rect x="325" y="135" width="235" height="72" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="343" y="164" fill="#F8FAFC" font-size="13" font-weight="600">Live Isolated Preview</text>
+  <text x="343" y="186" fill="#94A3B8" font-size="11">Sandboxed Iframe · Desktop/Tablet/Mobile</text>
+  <rect x="578" y="135" width="235" height="72" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="596" y="164" fill="#F8FAFC" font-size="13" font-weight="600">Monaco + NL Code Editor</text>
+  <text x="596" y="186" fill="#94A3B8" font-size="11">Direct File Edits · AI Prompt Refinements</text>
+  <rect x="831" y="135" width="235" height="72" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="849" y="164" fill="#F8FAFC" font-size="13" font-weight="600">React Flow Pipeline UI</text>
+  <text x="849" y="186" fill="#94A3B8" font-size="11">Real-Time Agent Status &amp; Cancellation</text>
+  <rect x="1084" y="135" width="235" height="72" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="1102" y="164" fill="#F8FAFC" font-size="13" font-weight="600">Visual Comparison</text>
+  <text x="1102" y="186" fill="#94A3B8" font-size="11">Side-by-Side · Overlay · SSIM Heatmap</text>
+
+  <line x1="700" y1="227" x2="700" y2="258" stroke="#6366F1" stroke-width="2"/>
+  <polygon points="694,252 706,252 700,262" fill="#6366F1"/>
+  <text x="714" y="248" fill="#A5B4FC" font-size="11">REST API + SSE Stream (Authorization: Bearer JWT)</text>
+
+  <!-- Tier 2: Backend -->
+  <rect x="50" y="264" width="1300" height="122" rx="14" fill="#0D1322" stroke="#164E63" stroke-width="1.5"/>
+  <text x="72" y="290" fill="#22D3EE" font-size="14" font-weight="700">BACKEND SERVICES &amp; SECURITY (FastAPI · Pydantic v2 · Playwright · OpenCV)</text>
+  <rect x="72" y="306" width="295" height="62" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="90" y="332" fill="#F8FAFC" font-size="13" font-weight="600">Auth, Projects &amp; Versioning</text>
+  <text x="90" y="352" fill="#94A3B8" font-size="11">bcrypt · PyJWT · Rate Limiter · Restore</text>
+  <rect x="391" y="306" width="295" height="62" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="409" y="332" fill="#F8FAFC" font-size="13" font-weight="600">URL Capture &amp; SSRF Guard</text>
+  <text x="409" y="352" fill="#94A3B8" font-size="11">Playwright Chromium · Private IP Blocker</text>
+  <rect x="710" y="306" width="295" height="62" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="728" y="332" fill="#F8FAFC" font-size="13" font-weight="600">CV &amp; OCR Preprocessing</text>
+  <text x="728" y="352" fill="#94A3B8" font-size="11">OpenCV Contours · K-Means · RapidOCR</text>
+  <rect x="1029" y="306" width="295" height="62" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="1047" y="332" fill="#F8FAFC" font-size="13" font-weight="600">Preview Builder &amp; ZIP Export</text>
+  <text x="1047" y="352" fill="#94A3B8" font-size="11">Sandboxed HTML Bundle · Vite React ZIP</text>
+
+  <line x1="700" y1="386" x2="700" y2="416" stroke="#22D3EE" stroke-width="2"/>
+  <polygon points="694,410 706,410 700,420" fill="#22D3EE"/>
+  <text x="714" y="407" fill="#67E8F9" font-size="11">LangGraph Shared State Orchestration</text>
+
+  <!-- Tier 3: 8-Agent Pipeline -->
+  <rect x="50" y="422" width="1300" height="192" rx="14" fill="#0D1322" stroke="#065F46" stroke-width="1.5"/>
+  <text x="72" y="448" fill="#34D399" font-size="14" font-weight="700">8-AGENT LANGGRAPH WORKFLOW (Stateful Execution · Error Handling · Cancellation)</text>
+  <rect x="72" y="464" width="295" height="58" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="90" y="489" fill="#F8FAFC" font-size="13" font-weight="600">1. Vision Analysis Agent</text>
+  <text x="90" y="509" fill="#94A3B8" font-size="11">Multimodal UI Detection &amp; Bounding Boxes</text>
+  <rect x="391" y="464" width="295" height="58" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="409" y="489" fill="#F8FAFC" font-size="13" font-weight="600">2. Layout Analysis Agent</text>
+  <text x="409" y="509" fill="#94A3B8" font-size="11">Grids, Columns &amp; Responsive Breakpoints</text>
+  <rect x="710" y="464" width="295" height="58" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="728" y="489" fill="#F8FAFC" font-size="13" font-weight="600">3. Style Extraction Agent</text>
+  <text x="728" y="509" fill="#94A3B8" font-size="11">Design Tokens, Colors, Typography &amp; Radii</text>
+  <rect x="1029" y="464" width="295" height="58" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="1047" y="489" fill="#F8FAFC" font-size="13" font-weight="600">4. Component ID Agent</text>
+  <text x="1047" y="509" fill="#94A3B8" font-size="11">Reusable JSX Component Tree &amp; Props</text>
+
+  <rect x="72" y="538" width="295" height="58" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="90" y="563" fill="#F8FAFC" font-size="13" font-weight="600">5. Asset Analysis Agent</text>
+  <text x="90" y="583" fill="#94A3B8" font-size="11">Lucide Icons &amp; Safe Media Placeholders</text>
+  <rect x="391" y="538" width="295" height="58" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="409" y="563" fill="#F8FAFC" font-size="13" font-weight="600">6. Code Generation Agent</text>
+  <text x="409" y="583" fill="#94A3B8" font-size="11">Modular React ES6+ &amp; Tailwind CSS Files</text>
+  <rect x="710" y="538" width="295" height="58" rx="10" fill="#131B2E" stroke="#047857"/>
+  <text x="728" y="563" fill="#6EE7B7" font-size="13" font-weight="600">7. Visual Validation Agent</text>
+  <text x="728" y="583" fill="#94A3B8" font-size="11">Playwright Render + scikit-image SSIM</text>
+  <rect x="1029" y="538" width="295" height="58" rx="10" fill="#131B2E" stroke="#047857"/>
+  <text x="1047" y="563" fill="#6EE7B7" font-size="13" font-weight="600">8. Refinement Agent (Loop)</text>
+  <text x="1047" y="583" fill="#94A3B8" font-size="11">Targeted Fixes for Visual Mismatches</text>
+
+  <line x1="700" y1="614" x2="700" y2="642" stroke="#34D399" stroke-width="2"/>
+  <polygon points="694,636 706,636 700,646" fill="#34D399"/>
+
+  <!-- Tier 4: Providers & Data -->
+  <rect x="50" y="648" width="1300" height="98" rx="14" fill="#0D1322" stroke="#1F2A44" stroke-width="1.5"/>
+  <rect x="72" y="668" width="400" height="58" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="92" y="693" fill="#F8FAFC" font-size="13" font-weight="600">AI Provider Abstraction</text>
+  <text x="92" y="713" fill="#94A3B8" font-size="11">Google Gemini (google-genai) · OpenAI · Demo Mode</text>
+  <rect x="500" y="668" width="400" height="58" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="520" y="693" fill="#F8FAFC" font-size="13" font-weight="600">SQLAlchemy Persistence</text>
+  <text x="520" y="713" fill="#94A3B8" font-size="11">PostgreSQL (Prod) · SQLite (Local Dev)</text>
+  <rect x="928" y="668" width="396" height="58" rx="10" fill="#131B2E" stroke="#1F2A44"/>
+  <text x="948" y="693" fill="#F8FAFC" font-size="13" font-weight="600">Storage &amp; Artifacts</text>
+  <text x="948" y="713" fill="#94A3B8" font-size="11">Screenshots · Heatmaps · Overlays · ZIP Exports</text>
+</svg>
