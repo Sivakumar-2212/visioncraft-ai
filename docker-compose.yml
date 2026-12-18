@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: visioncraft-postgres
+    environment:
+      POSTGRES_USER: visioncraft
+      POSTGRES_PASSWORD: visioncraft_dev_password
+      POSTGRES_DB: visioncraft
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U visioncraft"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: visioncraft-backend
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://visioncraft:visioncraft_dev_password@postgres:5432/visioncraft
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend/storage:/app/storage
+      - ./generated_projects:/generated_projects
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: visioncraft-frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
